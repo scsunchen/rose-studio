@@ -11,6 +11,10 @@ const pageId = document.body.dataset.palette || 'crimson'
 const palette: Palette = PALETTES[pageId] || PALETTES.crimson
 
 async function boot() {
+  const qp = new URLSearchParams(location.search)
+  for (const k of ['gold', 'light', 'bloom', 'clarity', 'grade', 'exposure'] as const) {
+    if (qp.has(k)) (palette as any)[k] = Number(qp.get(k))
+  }
   const engine = new RoseEngine({ canvasHost: host })
   await engine.load()
   engine.build()

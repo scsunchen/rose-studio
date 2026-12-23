@@ -175,7 +175,8 @@ export class RoseEngine {
     } else {
       // 原站 Lv() 生成的 1536² 程序化矿脉贴图（已离线烘焙为 PNG，种子固定 → 像素级一致）
       const mt = loader.load('bake/mineral.png')
-      mt.wrapS = mt.wrapT = THREE.RepeatWrapping
+      const wrap = new URLSearchParams(location.search).has('mirror') ? THREE.MirroredRepeatWrapping : THREE.ClampToEdgeWrapping
+      mt.wrapS = mt.wrapT = wrap
       mt.colorSpace = THREE.NoColorSpace
       mt.anisotropy = 4
       this.mineralTex = mt
@@ -268,6 +269,7 @@ export class RoseEngine {
         frontId: this.whiteTex(),
         capture: false,
         maskPass: false,
+        clipPlanes: new THREE.Vector2(this.camera.near, this.camera.far),
         blade: p.blade,
         petalId: p.petalId,
         resolution: new THREE.Vector2(size.x, size.y),
@@ -294,7 +296,9 @@ export class RoseEngine {
         const tilt = (-(1 - lvl) * tiltDeg) * Math.PI / 180
         mesh.matrix.makeRotationY(spin)
         mesh.matrix.multiply(new THREE.Matrix4().makeRotationX(tilt))
-        mesh.matrix.scale(new THREE.Vector3(s0, s0 * 0.95, s0))
+        const wide = Number(new URLSearchParams(location.search).get('wide') || 1.6)
+        const short = Number(new URLSearchParams(location.search).get('short') || 1)
+        mesh.matrix.scale(new THREE.Vector3(s0 * wide, s0 * 0.95 * short, s0))
         mesh.matrix.setPosition(0.01, 0.95, 0.09)
       }
       mesh.matrixWorld.copy(mesh.matrix)
@@ -310,6 +314,7 @@ export class RoseEngine {
         mineral: this.mineralTex,
         uNoRefract: 0,
         capture: false,
+        clipPlanes: new THREE.Vector2(this.camera.near, this.camera.far),
         resolution: new THREE.Vector2(size.x, size.y),
         stemProgress: s.stemProgress ?? 1,
         birth: s.birth ?? 0,
@@ -658,15 +663,18 @@ export class RoseEngine {
     this.roseGroup.updateMatrixWorld(true)
 
     // pass1：渲染「背景 + 花瓣/枝叶（不做背景折射）」到 plateRT，作为主 pass 的背板
+    const noRef = new URLSearchParams(location.search).has('noref')
     for (const m of [...this.petalMaterials, ...this.stemMaterials]) {
-      if (m.uniforms.uNoRefract) m.uniforms.uNoRefract.value = 1
+      if (m.uniforms.uNoRefract) m.uniforms.uNoRefract.value = noRef ? 1 : 1
     }
-    this.renderer.setRenderTarget(this.plateRT)
-    this.renderer.clear()
-    this.renderer.render(this.roseScene, this.camera)
-    this.renderer.setRenderTarget(null)
+    if (!noRef) {
+      this.renderer.setRenderTarget(this.plateRT)
+      this.renderer.clear()
+      this.renderer.render(this.roseScene, this.camera)
+      this.renderer.setRenderTarget(null)
+    }
     for (const m of [...this.petalMaterials, ...this.stemMaterials]) {
-      if (m.uniforms.uNoRefract) m.uniforms.uNoRefract.value = 0
+      if (m.uniforms.uNoRefract) m.uniforms.uNoRefract.value = noRef ? 1 : 0
     }
 
     if (this.direct) {
