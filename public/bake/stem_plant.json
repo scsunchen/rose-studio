@@ -1,0 +1,39 @@
+{
+ "position": {
+  "size": 3,
+  "count": 7848,
+  "offset": 0,
+  "byteLength": 94176
+ },
+ "normal": {
+  "size": 3,
+  "count": 7848,
+  "offset": 94176,
+  "byteLength": 94176
+ },
+ "uv": {
+  "size": 2,
+  "count": 7848,
+  "offset": 188352,
+  "byteLength": 62784
+ },
+ "spine": {
+  "size": 3,
+  "count": 7848,
+  "offset": 251136,
+  "byteLength": 94176
+ },
+ "pivot": {
+  "size": 4,
+  "count": 7848,
+  "offset": 345312,
+  "byteLength": 125568
+ },
+ "_index": {
+  "count": 43752,
+  "offset": 470880,
+  "byteLength": 87504,
+  "type": "uint16"
+ },
+ "_vertexCount": 7848
+}

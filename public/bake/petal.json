@@ -1,0 +1,45 @@
+{
+ "position": {
+  "size": 3,
+  "count": 3870,
+  "offset": 0,
+  "byteLength": 46440
+ },
+ "normal": {
+  "size": 3,
+  "count": 3870,
+  "offset": 46440,
+  "byteLength": 46440
+ },
+ "uv": {
+  "size": 2,
+  "count": 3870,
+  "offset": 92880,
+  "byteLength": 30960
+ },
+ "bud": {
+  "size": 3,
+  "count": 3870,
+  "offset": 123840,
+  "byteLength": 46440
+ },
+ "budN": {
+  "size": 3,
+  "count": 3870,
+  "offset": 170280,
+  "byteLength": 46440
+ },
+ "sideCode": {
+  "size": 1,
+  "count": 3870,
+  "offset": 216720,
+  "byteLength": 15480
+ },
+ "_index": {
+  "count": 23208,
+  "offset": 232200,
+  "byteLength": 46416,
+  "type": "uint16"
+ },
+ "_vertexCount": 3870
+}
