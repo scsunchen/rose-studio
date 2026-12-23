@@ -78,7 +78,7 @@ body.no-ui::after { display: none; }
   display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; transition: .25s; }
 .card:hover { transform: translateY(-3px); border-color: rgba(232, 192, 138, .5); }
 .card::before { content: ''; position: absolute; inset: 0; z-index: 0;
-  background-size: cover; background-position: center 16%; opacity: .95; }
+  background-size: cover; background-position: center 58%; opacity: .95; }
 .card.tone-rose::before { background-image: url('../covers/crimson.jpg'); }
 .card.tone-ice::before { background-image: url('../covers/ephemeral.jpg'); }
 .card.tone-pink::before { background-image: url('../covers/pink.jpg'); }
