@@ -1,0 +1,48 @@
+name: Render check
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null 2>&1 || true
+      - run: npm ci || npm install
+      - run: npm i -D puppeteer@23 > /dev/null 2>&1
+      - name: shoot live site
+        run: |
+          mkdir -p shots
+          cat > shot.cjs <<'CJS'
+          const puppeteer = require('puppeteer');
+          (async () => {
+            const browser = await puppeteer.launch({ args: ['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'] });
+            const page = await browser.newPage();
+            await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+            const cdp = await page.createCDPSession();
+            await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+            const errs = [];
+            page.on('pageerror', e => errs.push(String(e)));
+            page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0,200)); });
+            const base = 'https://scsunchen.github.io/rose-studio/';
+            for (const [name, path] of [['home',''],['gallery','gallery.html']]) {
+              await page.goto(base + path + '?cb=' + Date.now(), { waitUntil: 'networkidle2', timeout: 90000 });
+              await new Promise(r => setTimeout(r, 24000));
+              const dom = await page.evaluate(() => ({
+                t: document.title,
+                h: [...document.querySelectorAll('h1')].map(x => x.textContent.trim()),
+                credit: /抖音|douyin/i.test(document.body.innerText),
+                canvas: !!document.querySelector('canvas'),
+              }));
+              await page.screenshot({ path: `shots/shot_${name}.png` });
+              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0,4)) + ' dom=' + JSON.stringify(dom));
+              errs.length = 0;
+            }
+            await browser.close();
+          })();
+          CJS
+          node shot.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-shots
+          path: shots
