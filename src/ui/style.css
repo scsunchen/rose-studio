@@ -104,3 +104,18 @@ body.no-ui::after { display: none; }
 #loader.gone { opacity: 0; pointer-events: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 380px) { .panel { width: 236px; } }
+
+/* 实验版角标：标明这是自研引擎分支，正式站为 stellar-rose */
+.badge{
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(232,205,160,.5);
+  background: rgba(232,205,160,.14);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: .06em;
+  vertical-align: middle;
+  color: #f0e3cd;
+}
